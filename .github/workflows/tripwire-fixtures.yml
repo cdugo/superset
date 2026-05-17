@@ -1,0 +1,78 @@
+name: tripwire-fixtures
+
+# Fast per-manifest lint/build for the Tripwire demo fixtures. Runs only when
+# files under fixtures/tripwire/** change so it doesn't fight Superset's CI.
+
+on:
+  pull_request:
+    paths:
+      - "fixtures/tripwire/**"
+      - ".github/workflows/tripwire-fixtures.yml"
+  push:
+    branches:
+      - "tripwire/**"
+    paths:
+      - "fixtures/tripwire/**"
+      - ".github/workflows/tripwire-fixtures.yml"
+
+concurrency:
+  group: tripwire-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: fixtures/tripwire/web-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+
+  api-gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: fixtures/tripwire/api-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: node --check scripts/upstream-healthcheck.js
+
+  etl-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: fixtures/tripwire/etl-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir -r requirements.txt
+      - run: python -c "from workers.etl import render_summary; print(render_summary('demo', 1, 1.0))"
+
+  report-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: fixtures/tripwire/report-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir -r requirements.txt
+      - run: python -c "from app import create_app; app = create_app(); print(list(app.url_map.iter_rules()))"
