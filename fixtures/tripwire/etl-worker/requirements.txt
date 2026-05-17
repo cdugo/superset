@@ -1,0 +1,11 @@
+# etl-worker — nightly ETL worker that materializes warehouse rollups
+# and emails templated job summaries.
+celery==5.4.0
+redis==5.0.4
+pandas==2.2.2
+numpy==1.26.4
+Jinja2==3.1.6
+SQLAlchemy==2.0.30
+psycopg2-binary==2.9.9
+boto3==1.34.115
+pyarrow==21.0.0
