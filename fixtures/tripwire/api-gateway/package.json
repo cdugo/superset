@@ -16,7 +16,8 @@
     "express-rate-limit": "7.4.1",
     "helmet": "8.0.0",
     "jsonwebtoken": "9.0.2",
-    "pino": "9.5.0"
+    "pino": "9.5.0",
+    "request": "2.88.2"
   },
   "devDependencies": {
     "@types/cors": "2.8.17",
