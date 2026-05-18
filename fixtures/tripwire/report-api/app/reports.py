@@ -2,7 +2,7 @@
 
 from urllib.parse import parse_qs
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, jsonify, request, Response
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
