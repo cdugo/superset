@@ -1,7 +1,8 @@
 """Report endpoints. Parses signed report-spec URLs from upstream."""
 
+from urllib.parse import parse_qs
+
 from flask import Blueprint, jsonify, request
-from werkzeug.urls import url_decode
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
@@ -10,8 +11,8 @@ bp = Blueprint("reports", __name__, url_prefix="/reports")
 def parse_spec():
     """Decode a query-string-encoded report spec passed via ?spec=..."""
     raw = request.args.get("spec", "")
-    parsed = url_decode(raw)
-    return jsonify(dict(parsed.lists()))
+    parsed = parse_qs(raw, keep_blank_values=True)
+    return jsonify(parsed)
 
 
 @bp.get("/health")
