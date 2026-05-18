@@ -2,13 +2,13 @@
 
 from urllib.parse import parse_qs
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
 
 @bp.get("/parse")
-def parse_spec():
+def parse_spec() -> Response:
     """Decode a query-string-encoded report spec passed via ?spec=..."""
     raw = request.args.get("spec", "")
     parsed = parse_qs(raw)
@@ -16,5 +16,5 @@ def parse_spec():
 
 
 @bp.get("/health")
-def health():
+def health() -> Response:
     return jsonify({"ok": True})
